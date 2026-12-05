@@ -1,4 +1,4 @@
-# Builds the catalog page and deploys it to brew.yarden-zamir.com with kitshn 2.
+# Builds the catalog page and deploys it to brew.yarden-zamir.com with kitshn.
 # Formula bumps reach main through automerge, which merges with the TOKEN secret, so
 # those merges count as pushes and start this workflow.
 name: site
@@ -45,7 +45,7 @@ jobs:
   kitshn:
     needs: build
     if: ${{ !cancelled() && !failure() }}
-    uses: Yarden-zamir/kitshn/.github/workflows/kitshn2-deploy.yml@main
+    uses: Yarden-zamir/kitshn/.github/workflows/kitshn-deploy.yml@main
     with:
       artifact: site
       artifact-path: site/dist
