@@ -35,6 +35,11 @@
       "template_path": ".homebrew/sessiongator.rb",
       "template_ref": "main"
     },
+    "watch-slack": {
+      "repository": "Yarden-zamir/watch-slack",
+      "template_path": ".homebrew/watch-slack.rb",
+      "template_ref": "main"
+    },
     "wrap": {
       "repository": "Yarden-zamir/WRAP",
       "template_path": ".homebrew/wrap.rb",
