@@ -82,6 +82,37 @@ The reusable workflow:
 6. Runs formula drift validation and `brew style`.
 7. Pushes a tap branch and opens a pull request with `/auto-merge`.
 
+### Release Sync Through kitshn
+
+A publisher can skip the release job and its `TOKEN` secret. kitshn starts
+`sync-formula.yml` in the tap when the publisher pushes a tag, with a token of
+the kitshn GitHub App, so no publisher holds a token that writes to the tap.
+
+1. Link the publisher repo to a kitshn card:
+   `kitshn op github.link_repo '{"cardId":"<card>","repo":"Yarden-zamir/<repo>"}'`.
+2. Set `kitshn_card` of the formula in `formula-sync.json` to that card:
+
+   ```json
+   "navgator": {
+     "repository": "Yarden-zamir/navgator",
+     "template_path": ".homebrew/navgator.rb",
+     "template_ref": "main",
+     "kitshn_card": "<card>"
+   }
+   ```
+
+3. Give the Member `repo:Yarden-zamir/homebrew-tap` a `view` Wire on that card,
+   so it hears the `github.tagged` events of the publisher.
+4. Merge. The `site` deploy turns each formula with `kitshn_card` into a
+   subscription `sync_<formula>` of `kitshn.recipe.ts`.
+
+On each `github.tagged` event of the card, kitshn runs `github.dispatch` on the
+tap card with `formula`, `tag`, `repository` and `template_path`. The tap run
+uses its own `TOKEN` secret, as a manual run does, so the pull request starts
+the tap workflows and automerge. Each tag starts a sync, so use this only for a
+publisher whose tags are all releases. The kitshn GitHub App needs Actions
+(write) on the tap and the events Push on the publisher.
+
 ## Drift Enforcement
 
 Tap CI runs `scripts/sync_formula.py check-drift` before Homebrew test-bot.

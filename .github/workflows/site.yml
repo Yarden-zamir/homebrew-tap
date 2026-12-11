@@ -1,15 +1,16 @@
 # Builds the catalog page and deploys it to brew.yarden-zamir.com with kitshn.
 # Formula bumps reach main through automerge, which merges with the TOKEN secret, so
 # those merges count as pushes and start this workflow.
+# The deploy also keeps the kitshn release-sync subscriptions in step with formula-sync.json.
 name: site
 
 on:
   push:
     branches: [main]
-    paths: [Formula/**, site/**, kitshn.recipe.ts, .github/workflows/site.yml]
+    paths: [Formula/**, site/**, kitshn.recipe.ts, formula-sync.json, .github/workflows/site.yml]
   pull_request:
     types: [opened, synchronize, reopened, closed]
-    paths: [Formula/**, site/**, kitshn.recipe.ts, .github/workflows/site.yml]
+    paths: [Formula/**, site/**, kitshn.recipe.ts, formula-sync.json, .github/workflows/site.yml]
   # kitshn 2 agent keys start a build of one branch (K-718).
   workflow_dispatch:
 
