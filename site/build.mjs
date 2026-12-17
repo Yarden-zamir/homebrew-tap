@@ -2,7 +2,7 @@
 // CI runs it on every push that changes a formula, the README or this folder
 // (.github/workflows/site.yml), then deploys site/dist as static assets.
 //
-// Inputs: Formula/*.rb, git history for "last updated", and each project's public
+// Inputs: Formula/*.rb, Casks/*.rb, git history for "last updated", and each project's public
 // release feed.
 // Run locally from the repo root: node site/build.mjs
 
@@ -13,12 +13,14 @@ const REPO = "Yarden-zamir/homebrew-tap";
 const TAP = "yarden-zamir/tap";
 const OUT = "site/dist";
 
-// Every Formula/*.rb is on the menu. The README table lags one bot commit behind a new
-// formula, so the folder is the source of truth here.
-function formulaNames() {
-  const names = readdirSync("Formula").filter((f) => f.endsWith(".rb")).map((f) => f.slice(0, -3)).sort();
-  if (!names.length) throw new Error("Formula/ has no formulae");
-  return names;
+// Read both folders directly so the catalog does not depend on the README bot.
+const packages = ["Formula", "Casks"].flatMap((dir) =>
+  readdirSync(dir).filter((file) => file.endsWith(".rb")).map((file) => ({
+    name: file.slice(0, -3), path: dir + "/" + file, cask: dir === "Casks",
+  })),
+);
+if (new Set(packages.map((p) => p.name)).size !== packages.length) {
+  throw new Error("Catalog names must be unique across formulae and casks");
 }
 
 // Reads the fields the page shows. The formulae here are simple and keep one field per line.
@@ -79,11 +81,11 @@ async function latestRelease(homepage) {
 // CI checks out the full history (fetch-depth: 0), so this is the last commit that changed the formula.
 const lastChanged = (path) => execFileSync("git", ["log", "-1", "--format=%cI", "--", path], { encoding: "utf8" }).trim() || null;
 
-const formulae = await Promise.all(formulaNames().map(async (name) => {
-  const path = `Formula/${name}.rb`;
+const formulae = await Promise.all(packages.map(async ({ name, path, cask }) => {
   const formula = parseFormula(name, readFileSync(path, "utf8"));
   const release = await latestRelease(formula.homepage);
-  return { ...formula, updatedAt: lastChanged(path), releasedAt: release.updated, release: release.title };
+  if (cask) formula.tags.push("cask");
+  return { ...formula, path, cask, updatedAt: lastChanged(path), releasedAt: release.updated, release: release.title };
 }));
 
 const builtAt = new Date().toISOString();
@@ -93,4 +95,4 @@ const template = readFileSync("site/page.html", "utf8");
 const data = JSON.stringify({ tap: TAP, repo: REPO, builtAt, formulae }).replaceAll("<", "\\u003c");
 if (!template.includes("/*DATA*/null")) throw new Error("site/page.html has no /*DATA*/null placeholder");
 writeFileSync(`${OUT}/index.html`, template.replace("/*DATA*/null", data));
-console.log(`Built ${formulae.length} formulae into ${OUT}`);
+console.log(`Built ${formulae.length} packages into ${OUT}`);

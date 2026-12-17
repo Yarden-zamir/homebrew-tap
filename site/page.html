@@ -96,8 +96,8 @@
       </div>
     </div>
     <div class="controls">
-      <input type="search" placeholder="filter (press /)" aria-label="Filter formulae" autocomplete="off">
-      <label>sort <select aria-label="Sort formulae">
+      <input type="search" placeholder="filter (press /)" aria-label="Filter packages" autocomplete="off">
+      <label>sort <select aria-label="Sort packages">
         <option value="updated">recently updated</option>
         <option value="released">newest release</option>
         <option value="name">name A–Z</option>
@@ -106,7 +106,7 @@
       <div class="chips"></div>
     </div>
     <div class="status"><span class="count"></span><button type="button" class="add-shown">+ add all shown</button></div>
-    <section class="grid" aria-label="Formulae"></section>
+    <section class="grid" aria-label="Packages"></section>
   </main>
 
   <aside class="order" aria-label="Your order">
@@ -118,7 +118,7 @@
       <hr>
       <p class="step"><b>1.</b> add the tap</p>
       <div class="cmd" data-cmd="tap"></div>
-      <p class="step"><b>2.</b> trust it, so Homebrew loads its formulae</p>
+      <p class="step"><b>2.</b> trust it, so Homebrew loads its packages</p>
       <div class="cmd" data-cmd="trust"></div>
       <p class="step"><b>3.</b> install your order</p>
       <ul class="lines"></ul>
@@ -147,7 +147,7 @@
   const DATA = /*DATA*/null;
   const { tap: TAP, formulae } = DATA;
   const byName = new Map(formulae.map((f) => [f.name, f]));
-  const TAG_LABELS = { rust: "Rust", python: "Python", zsh: "zsh", gh: "needs gh" };
+  const TAG_LABELS = { cask: "macOS app", rust: "Rust", python: "Python", zsh: "zsh", gh: "needs gh" };
   const $ = (selector) => document.querySelector(selector);
   const esc = (s) => String(s).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 
@@ -196,7 +196,7 @@
     const runtime = f.deps.filter((d) => !d.build).map((d) => d.name);
     const build = f.deps.filter((d) => d.build).map((d) => d.name);
     const facts = [runtime.length && `needs ${runtime.join(", ")}`, build.length && `builds with ${build.join(", ")}`, f.license, f.head && "--HEAD ok"].filter(Boolean).join(" · ");
-    const full = `${TAP}/${f.name}`;
+    const full = `${f.cask ? "--cask " : ""}${TAP}/${f.name}`;
     return `<article class="card" data-name="${esc(f.name)}">
       <header><h2><a href="${esc(f.homepage)}">${esc(f.name)}</a></h2><span class="leader"></span><span class="ver">${esc(f.version)}</span></header>
       <p class="desc">${esc(f.desc)}</p>
@@ -210,7 +210,7 @@
         ${f.caveats ? `<pre>${esc(f.caveats)}</pre>` : ""}
       </details>
       <div class="actions"><button type="button" class="add" data-toggle="${esc(f.name)}"></button><button type="button" data-copy="brew install ${esc(full)}">copy install</button></div>
-      <p class="links"><a href="${esc(f.homepage)}">repo</a><a href="${esc(f.homepage)}/releases">releases</a><a href="${esc(f.homepage)}/issues">issues</a><a href="https://github.com/${DATA.repo}/blob/main/Formula/${esc(f.name)}.rb">formula</a></p>
+      <p class="links"><a href="${esc(f.homepage)}">repo</a><a href="${esc(f.homepage)}/releases">releases</a><a href="${esc(f.homepage)}/issues">issues</a><a href="https://github.com/${DATA.repo}/blob/main/${esc(f.path)}">${f.cask ? "cask" : "formula"}</a></p>
     </article>`;
   }
   $(".grid").innerHTML = formulae.map(card).join("");
