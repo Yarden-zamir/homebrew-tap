@@ -10,6 +10,11 @@
       "template_path": ".homebrew/bookmarkctl.rb",
       "template_ref": "main"
     },
+    "claude-mcp-call": {
+      "repository": "Yarden-zamir/claude-mcp-call",
+      "template_path": ".homebrew/claude-mcp-call.rb",
+      "template_ref": "main"
+    },
     "gh-source": {
       "repository": "Yarden-zamir/gh-source",
       "template_path": ".homebrew/gh-source.rb",
