@@ -4,8 +4,8 @@
 class GhSource < Formula
   desc "Plugin manager for people who don't like plugin managers"
   homepage "https://github.com/Yarden-zamir/gh-source"
-  url "https://github.com/Yarden-zamir/gh-source/archive/refs/tags/v2.0.0.tar.gz"
-  sha256 "dbdab57216296560fe0a39b06d5966f562fa6e9b549a1abdf2e9dfc1851bc118"
+  url "https://github.com/Yarden-zamir/gh-source/archive/refs/tags/v2.1.0.tar.gz"
+  sha256 "159629cc2531b632c4e6dbb7ba5001a6da6e823995c48a0d5c6af3bf679e4128"
   license "MIT"
 
   depends_on "gh"

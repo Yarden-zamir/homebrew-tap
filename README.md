@@ -8,6 +8,7 @@ Browse, filter and copy install commands at **[brew.yarden-zamir.com](https://br
 | ------------------------------------------------------------------------ | ----------------------------------------------------------------------- | --------------------------------- |
 | [aism](https://github.com/Yarden-zamir/aism)                             | Browse, search, and resume Claude Code and opencode sessions with fzf   | `brew install aism`               |
 | [bookmarkctl](https://github.com/Yarden-zamir/bookmarkctl)               | Control Chrome bookmarks through a local FastAPI queue and CLI          | `brew install bookmarkctl`        |
+| [claude-mcp-call](https://github.com/Yarden-zamir/claude-mcp-call)       | Call and watch MCP tools through Claude Code, with no model call        | `brew install claude-mcp-call`    |
 | [gh-source](https://github.com/Yarden-zamir/gh-source)                   | Plugin manager for people who don't like plugin managers                | `brew install gh-source`          |
 | [issuegator](https://github.com/Yarden-zamir/issuegator)                 | Rust TUI GitHub issue explorer for the current repository               | `brew install issuegator`         |
 | [kitshn1](https://github.com/Yarden-zamir/kitshn-1)                      | Small VPS deployment system for GitHub repos                            | `brew install kitshn1`            |
