@@ -67,7 +67,7 @@ permissions:
 
 jobs:
   sync:
-    runs-on: macos-14
+    runs-on: macos-latest
     env:
       FORMULA: ${{ inputs.formula }}
       TAG: ${{ inputs.tag }}
