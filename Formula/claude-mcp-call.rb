@@ -4,8 +4,8 @@
 class ClaudeMcpCall < Formula
   desc "Call and watch MCP tools through Claude Code, with no model call"
   homepage "https://github.com/Yarden-zamir/claude-mcp-call"
-  url "https://github.com/Yarden-zamir/claude-mcp-call/archive/refs/tags/v1.0.2.tar.gz"
-  sha256 "30327a022e1e4502e3b71394167762a334a662ab800c64363c3d9cf8e2fc36a7"
+  url "https://github.com/Yarden-zamir/claude-mcp-call/archive/refs/tags/v1.1.0.tar.gz"
+  sha256 "8add44749265d2953b6da5f9a3c45af6b13f96b720df7fb4b800fc06c3c00961"
   license "MIT"
 
   depends_on "python@3.15"
@@ -16,6 +16,7 @@ class ClaudeMcpCall < Formula
     libexec.install "src/claude_mcp_call"
     (libexec/"claude_mcp_call/VERSION").write "#{version}\n" # no distribution metadata in a source-folder install
     pkgshare.install "examples/recipes"
+    pkgshare.install "examples/skills"
     pkgshare.install "config.schema.json"
     %w[claude-mcp-call cmcp].each do |name|
       (bin/name).write <<~SH
@@ -30,12 +31,14 @@ class ClaudeMcpCall < Formula
 
   def caveats
     <<~EOS
-      claude-mcp-call drives Claude Code. It needs Claude Code on PATH, logged in, with the
-      MCP servers, plugins or claude.ai connectors you want to call.
+      claude-mcp-call drives Claude Code. It needs Claude Code on PATH, logged in (either in a
+      dedicated CLAUDE_CONFIG_DIR such as ~/.claude-cmcp or in ~/.claude), with the MCP servers,
+      plugins or claude.ai connectors you want to call.
       Check the setup (no model call, $0):
         cmcp doctor
         cmcp --verify
       Example watch recipes: #{pkgshare}/recipes (cmcp watch --list)
+      Example agent skills:  #{pkgshare}/skills
     EOS
   end
 
