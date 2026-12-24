@@ -13,7 +13,8 @@
     "claude-mcp-call": {
       "repository": "Yarden-zamir/claude-mcp-call",
       "template_path": ".homebrew/claude-mcp-call.rb",
-      "template_ref": "main"
+      "template_ref": "main",
+      "kitshn_card": "8939ea59-f848-4734-87b3-5464e6516023"
     },
     "gh-source": {
       "repository": "Yarden-zamir/gh-source",
