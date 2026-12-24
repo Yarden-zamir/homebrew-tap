@@ -4,8 +4,8 @@
 class ClaudeMcpCall < Formula
   desc "Call and watch MCP tools through Claude Code, with no model call"
   homepage "https://github.com/Yarden-zamir/claude-mcp-call"
-  url "https://github.com/Yarden-zamir/claude-mcp-call/archive/refs/tags/v1.1.0.tar.gz"
-  sha256 "8add44749265d2953b6da5f9a3c45af6b13f96b720df7fb4b800fc06c3c00961"
+  url "https://github.com/Yarden-zamir/claude-mcp-call/archive/refs/tags/v1.2.0.tar.gz"
+  sha256 "5f54a2e92c16e4439ed762a68a0eef9c26b71ecfbb27e2eeb28c35419504f4ce"
   license "MIT"
 
   depends_on "python@3.15"
