@@ -1,11 +1,14 @@
 # Automerge PRs with label "auto-merge" or with "/auto-merge" in the description.
 name: automerge
 
+# GitHub blocks pull_request_target in public repositories. A branch of this repository gets the secrets with
+# pull_request too, and a fork must never merge itself.
 on:
-  pull_request_target:
+  pull_request:
 
 jobs:
   label:
+    if: github.event.pull_request.head.repo.full_name == github.repository
     permissions: write-all
     runs-on: ubuntu-latest
     steps:
@@ -27,13 +30,13 @@ jobs:
           repository: ${{ github.event.pull_request.head.repo.full_name }}
           ref: ${{ github.event.pull_request.head.ref }}
       - name: Install uv
-        if: github.event.pull_request.head.repo.full_name == github.repository && (contains(steps.pr.outputs.result, '/auto-merge') || contains(github.event.pull_request.labels.*.name, 'auto-merge'))
+        if: contains(steps.pr.outputs.result, '/auto-merge') || contains(github.event.pull_request.labels.*.name, 'auto-merge')
         uses: astral-sh/setup-uv@v6
       - name: Regenerate README table
-        if: github.event.pull_request.head.repo.full_name == github.repository && (contains(steps.pr.outputs.result, '/auto-merge') || contains(github.event.pull_request.labels.*.name, 'auto-merge'))
+        if: contains(steps.pr.outputs.result, '/auto-merge') || contains(github.event.pull_request.labels.*.name, 'auto-merge')
         run: uv run --no-project scripts/update_readme_table.py
       - name: Commit README table update
-        if: github.event.pull_request.head.repo.full_name == github.repository && (contains(steps.pr.outputs.result, '/auto-merge') || contains(github.event.pull_request.labels.*.name, 'auto-merge'))
+        if: contains(steps.pr.outputs.result, '/auto-merge') || contains(github.event.pull_request.labels.*.name, 'auto-merge')
         env:
           HEAD_REF: ${{ github.event.pull_request.head.ref }}
         run: |
