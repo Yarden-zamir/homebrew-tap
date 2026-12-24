@@ -1,11 +1,11 @@
 cask "tinycast-fork" do
-  version "0.19.1,11.2,68e647b"
-  sha256 "740ef40dfc0a996d62072cbdd03bf7431114d4f02542f00fecb74e3d77296dcd"
+  version "0.19.1,31.4,8f13308"
+  sha256 "07e0ab655f636fbfb6c0a5ad09aae8c02879894f8bba8f6b2f4aebc453579008"
 
-  url "https://github.com/Yarden-zamir/tinycast/releases/download/fork-v#{version.csv.first}-#{version.csv.second}-#{version.csv.third}/Tinycast-fork-v#{version.csv.first}-#{version.csv.second}-#{version.csv.third}.zip"
+  url "https://github.com/Yarden-zamir/biggercast/releases/download/fork-v#{version.csv.first}-#{version.csv.second}-#{version.csv.third}/Tinycast-fork-v#{version.csv.first}-#{version.csv.second}-#{version.csv.third}.zip"
   name "Tinycast Fork"
   desc "Launcher with native per-keyboard remapping"
-  homepage "https://github.com/Yarden-zamir/tinycast"
+  homepage "https://github.com/Yarden-zamir/biggercast"
 
   livecheck do
     url :url
