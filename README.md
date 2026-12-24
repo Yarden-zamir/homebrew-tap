@@ -27,7 +27,7 @@ Or `brew tap yarden-zamir/tap` and then `brew install <formula>`.
 
 ## Tinycast for Apple silicon
 
-[Tinycast Fork](https://github.com/Yarden-zamir/tinycast) adds native key remapping on macOS 26 and newer.
+[Tinycast Fork](https://github.com/Yarden-zamir/biggercast) adds native key remapping on macOS 26 and newer.
 It uses the same app path and preferences as Tinycast. Quit Tinycast and back up the app before switching.
 If Homebrew manages the original, run `brew uninstall --cask tinycast` without `--zap` to keep preferences.
 
