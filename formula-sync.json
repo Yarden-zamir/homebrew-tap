@@ -34,7 +34,8 @@
     "navgator": {
       "repository": "Yarden-zamir/navgator",
       "template_path": ".homebrew/navgator.rb",
-      "template_ref": "main"
+      "template_ref": "main",
+      "kitshn_card": "e962d20f-6f1a-476a-9e81-ac3d19fe0343"
     },
     "sessiongator": {
       "repository": "Yarden-zamir/sessiongator",
