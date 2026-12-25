@@ -4,8 +4,8 @@
 class Navgator < Formula
   desc "Rust TUI project navigator with Git worktree and preview support"
   homepage "https://github.com/Yarden-zamir/navgator"
-  url "https://github.com/Yarden-zamir/navgator/archive/refs/tags/v0.12.0.tar.gz"
-  sha256 "42ee6c7cf3f36da437d179879189fa374c82b223e1ba95114c300643523f87e5"
+  url "https://github.com/Yarden-zamir/navgator/archive/refs/tags/v0.13.1.tar.gz"
+  sha256 "8dd41f73d73cdf42b61b070570131b10c0566d7818269dc638f9851d1fd1ae5d"
   license "MIT"
   head "https://github.com/Yarden-zamir/navgator.git", branch: "main"
 
