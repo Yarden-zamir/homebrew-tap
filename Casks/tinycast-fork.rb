@@ -1,6 +1,6 @@
 cask "tinycast-fork" do
-  version "0.19.1,49.7,01b4a0d"
-  sha256 "737475cdb770cd47fc0abf8621d36e60180504fd95e8c48f2b4139da64e577a3"
+  version "0.19.1,1079.0,705b145"
+  sha256 "8b2fc5f9b1b4a576fec29e3f7c6b40cfb9f37f8638bca08e5d871a1eef701ea9"
 
   url "https://github.com/Yarden-zamir/biggercast/releases/download/fork-v#{version.csv.first}-#{version.csv.second}-#{version.csv.third}/Tinycast-fork-v#{version.csv.first}-#{version.csv.second}-#{version.csv.third}.zip"
   name "Tinycast Fork"
