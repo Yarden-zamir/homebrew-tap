@@ -206,8 +206,10 @@
     list.some((f) => !f.cask) && `brew install ${list.filter((f) => !f.cask).map(full).join(" ")}`,
     list.some((f) => f.cask) && `brew install --cask ${list.filter((f) => f.cask).map(full).join(" ")}`,
   ].filter(Boolean);
+  // Homebrew refuses a tool from a tap that is not trusted. One line trusts this tool only, and then installs it.
+  const alone = (f, extra = "") => `brew trust --${f.cask ? "cask" : "formula"} ${full(f)} && brew install ${f.cask ? "--cask " : ""}${extra}${full(f)}`;
   // A line may break between two words of a command, and never inside a name.
-  const cmd = (command) => `<code>${command.split(" ").map((w) => `<span>${esc(w)}</span>`).join(" ")}</code><button type="button" data-copy="${esc(command)}" aria-label="Copy: ${esc(command)}">Copy</button>`;
+  const cmd = (command) => `<code>${command.split(" ").map((w) => `<span>${esc(w)}</span>`).join(" ").replace("<span>&amp;&amp;</span>", "<br><span>&amp;&amp;</span>")}</code><button type="button" data-copy="${esc(command)}" aria-label="Copy: ${esc(command)}">Copy</button>`;
   const relative = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
   const ago = (iso) => {
     const days = Math.round((Date.parse(iso) - Date.now()) / 864e5);
@@ -264,10 +266,10 @@
     return `<article class="item" data-name="${esc(f.name)}">
       <button type="button" class="pick" data-toggle="${esc(f.name)}" aria-label="${esc(f.name)} in your order"></button>
       <div><h3><a href="${esc(f.homepage)}">${esc(f.name)}</a><small>${esc(version(f))}</small></h3><p class="about">${esc(f.desc)}</p><p class="facts">${f.needs.length ? `<span class="must">Needs ${esc(f.needs.join(", "))}</span> · ` : ""}${esc(facts)}</p></div>
-      <div class="cmd">${cmd(install([f])[0])}</div>
+      <div class="cmd">${cmd(alone(f))}</div>
       <details><summary>${f.caveats ? "Setup and more" : "More"}</summary><div class="more">
         ${f.caveats ? `<div><b>After the install</b><pre>${esc(f.caveats)}</pre></div>` : ""}
-        <div><b>Update</b><div class="cmd">${cmd(`brew upgrade ${f.cask ? "--cask " : ""}${full(f)}`)}</div><b>Remove</b><div class="cmd">${cmd(`brew uninstall ${f.cask ? "--cask " : ""}${f.name}`)}</div>${f.head ? `<b>Newest code, not released yet</b><div class="cmd">${cmd(`brew install --HEAD ${full(f)}`)}</div>` : ""}${f.conflict ? `<p class="facts">Remove <code>${esc(f.conflict)}</code> first. Both cannot be installed.</p>` : ""}
+        <div><b>Update</b><div class="cmd">${cmd(`brew upgrade ${f.cask ? "--cask " : ""}${full(f)}`)}</div><b>Remove</b><div class="cmd">${cmd(`brew uninstall ${f.cask ? "--cask " : ""}${f.name}`)}</div>${f.head ? `<b>Newest code, not released yet</b><div class="cmd">${cmd(alone(f, "--HEAD "))}</div>` : ""}${f.conflict ? `<p class="facts">Remove <code>${esc(f.conflict)}</code> first. Both cannot be installed.</p>` : ""}
         <p class="links"><a href="${esc(f.homepage)}">Code</a><a href="${esc(f.homepage)}/releases/latest">What is new</a><a href="${esc(f.homepage)}/issues">Issues</a><a href="https://github.com/${DATA.repo}/blob/main/${esc(f.path)}">${f.cask ? "Cask" : "Formula"}</a>${f.license ? `<span class="muted">${esc(f.license)}</span>` : ""}</p></div>
       </div></details></article>`;
   }).join("");
@@ -315,7 +317,7 @@
   }
 
   const steps = () => [`brew tap ${TAP}`, `brew trust --tap ${TAP}`, ...install(ordered())].join("\n");
-  const brewfile = () => [`tap "${TAP}"`, ...ordered().map((f) => `${f.cask ? "cask" : "brew"} "${full(f)}"`)].join("\n") + "\n";
+  const brewfile = () => [`tap "${TAP}"`, ...ordered().map((f) => `${f.cask ? "cask" : "brew"} "${full(f)}", trusted: true`)].join("\n") + "\n";
   async function copy(button, text) {
     if (button.dataset.busy) return;
     const label = button.textContent;

@@ -21,9 +21,12 @@ Browse, filter and copy install commands at **[brew.yarden-zamir.com](https://br
 
 ## How do I install these formulae?
 
-`brew install yarden-zamir/tap/<formula>`
+```sh
+brew trust --formula yarden-zamir/tap/<formula>
+brew install yarden-zamir/tap/<formula>
+```
 
-Or `brew tap yarden-zamir/tap` and then `brew install <formula>`.
+Homebrew installs from a tap only after you trust it. To trust all of it, run `brew tap yarden-zamir/tap` and `brew trust --tap yarden-zamir/tap`, and then `brew install <formula>`.
 
 ## Tinycast for Apple silicon
 
@@ -32,6 +35,7 @@ It uses the same app path and preferences as Tinycast. Quit Tinycast and back up
 If Homebrew manages the original, run `brew uninstall --cask tinycast` without `--zap` to keep preferences.
 
 ```sh
+brew trust --cask yarden-zamir/tap/tinycast-fork
 brew install --cask yarden-zamir/tap/tinycast-fork
 brew upgrade --cask yarden-zamir/tap/tinycast-fork
 ```
