@@ -7,7 +7,7 @@
 // Run locally from the repo root: node site/build.mjs
 
 import { execFileSync } from "node:child_process";
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 
 const REPO = "Yarden-zamir/homebrew-tap";
 const TAP = "yarden-zamir/tap";
@@ -39,9 +39,20 @@ function parseFormula(name, source) {
     const body = source.split("def caveats")[1];
     caveats = body.slice(body.indexOf("<<~EOS") + 6, body.indexOf("\n    EOS")).split("\n").map((l) => l.slice(6)).join("\n").trim()
       .replaceAll("#{opt_pkgshare}", `$(brew --prefix ${name})/share/${name}`)
+      .replaceAll("#{pkgshare}", `$(brew --prefix ${name})/share/${name}`)
       .replaceAll("#{opt_prefix}", `$(brew --prefix ${name})`)
       .replaceAll("#{HOMEBREW_PREFIX}", "$(brew --prefix)");
+    if (caveats.includes("#{")) throw new Error(`${name}: the caveats use a Ruby value that this page cannot show`);
   }
+
+  // What a Mac needs before the install works, such as `depends_on macos: :tahoe` in a cask.
+  const symbol = (key) => lines.find((l) => l.startsWith(`depends_on ${key}: :`))?.split(": :")[1];
+  const macos = symbol("macos");
+  const needs = [
+    symbol("arch") === "arm64" && "Apple silicon",
+    macos && `macOS ${macos.split("_").map((w) => w[0].toUpperCase() + w.slice(1)).join(" ")} or newer`,
+  ].filter(Boolean);
+  const conflict = lines.find((l) => l.startsWith("conflicts_with "))?.split('"')[1];
 
   const depNames = deps.map((d) => d.name);
   const tags = [
@@ -59,6 +70,8 @@ function parseFormula(name, source) {
     license: quoted("license") ?? "",
     head: lines.some((l) => l.startsWith("head ")),
     deps,
+    needs,
+    conflict: conflict ?? "",
     tags,
     caveats,
   };
@@ -95,4 +108,6 @@ const template = readFileSync("site/page.html", "utf8");
 const data = JSON.stringify({ tap: TAP, repo: REPO, builtAt, formulae }).replaceAll("<", "\\u003c");
 if (!template.includes("/*DATA*/null")) throw new Error("site/page.html has no /*DATA*/null placeholder");
 writeFileSync(`${OUT}/index.html`, template.replace("/*DATA*/null", data));
+cpSync("site/fonts", `${OUT}/fonts`, { recursive: true });
+cpSync("site/favicon.svg", `${OUT}/favicon.svg`);
 console.log(`Built ${formulae.length} packages into ${OUT}`);
