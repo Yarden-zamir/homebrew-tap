@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>On tap: Yarden's Homebrew tools</title>
-<meta name="description" content="Command line tools and apps by Yarden Zamir. Pull a tap, copy one command, done.">
+<meta name="description" content="Command line tools and apps by Yarden Zamir. Install with Homebrew.">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="alternate" type="application/json" href="/formulae.json">
 <link rel="preload" href="/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
@@ -67,8 +67,6 @@
   .tap.off { opacity: .28; }
   .keeper { position: relative; display: grid; justify-items: center; }
   .keeper svg { display: block; width: 200px; height: auto; overflow: visible; }
-  .keeper .says { position: relative; z-index: 1; margin: 0 0 6px; padding: 8px 13px; font-weight: 700; font-size: 16px; line-height: 1.25; text-align: center; color: var(--on-color); background: #fff; border: var(--bw) solid var(--on-color); border-radius: 12px; box-shadow: var(--small); }
-  .keeper .says::after { content: ""; position: absolute; left: 50%; bottom: -7px; width: 11px; height: 11px; background: #fff; border: solid var(--on-color); border-width: 0 1.5px 1.5px 0; rotate: 45deg; translate: -50%; }
 
   /* ---- menu and receipt ---- */
   .below { display: grid; grid-template-columns: minmax(0, 1fr) 392px; gap: 34px; align-items: start; margin-top: 34px; }
@@ -125,8 +123,6 @@
   .paper .cmd + .cmd { margin-top: 6px; }
   .go { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin: 14px 0 20px; } .go .primary { grid-column: 1 / -1; padding: 14px; font-size: 17px; }
   .fine { margin-top: 17px; text-align: center; font: 400 12.5px/1.6 var(--mono); color: var(--muted); }
-  .stamp { position: absolute; top: 20px; right: 12px; rotate: 9deg; padding: 4px 10px; border: 3px solid var(--stamp); border-radius: 6px; color: var(--stamp); font-weight: 800; font-size: 13px; line-height: 1.05; text-align: center; letter-spacing: .04em; pointer-events: none; }
-  .stamp.slam { animation: slam 260ms ease-in; } @keyframes slam { from { scale: 2.2; opacity: 0; } }
   .dock { display: none; }
   footer { margin-top: 44px; display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 15px; color: var(--muted); }
 
@@ -135,7 +131,7 @@
   @media (max-width: 760px) {
     .page { padding: 18px 14px 40px; } .bar { grid-template-columns: minmax(0, 1fr); } .taps { grid-template-columns: repeat(6, minmax(0, 1fr)); }
     .handle { width: 36px; height: 146px; } .handle span { font-size: 14px; } .handle.long span { font-size: 12px; } .glass { width: 34px; height: 44px; }
-    .keeper { order: -1; grid-row: 2; grid-template-columns: 1fr 120px; align-items: center; } .keeper svg { width: 120px; } .keeper .says { margin: 0 14px 0 0; } .keeper .says::after { left: auto; right: -7px; bottom: 50%; translate: 0 50%; rotate: -45deg; } .taps { margin-top: 14px; }
+    .keeper { order: -1; grid-row: 2; justify-items: end; margin-top: -34px; } .keeper svg { width: 120px; } .taps { margin-top: 14px; }
     .item { grid-template-columns: 34px minmax(0, 1fr); padding: 15px 13px; } .item > .cmd, .item > details { grid-column: 1 / -1; margin-top: 8px; } .item > details { margin-top: 2px; }
     .seg { flex: 1 1 100%; } .seg button { flex: 1; padding-inline: 4px; } .cmd button { min-height: 44px; } .chip { padding-block: 10px; }
   }
@@ -147,10 +143,10 @@
   <header class="bar">
     <div class="hello">
       <h1>On tap</h1>
-      <p>Tools by <a href="https://github.com/Yarden-zamir">Yarden Zamir</a>, poured by Homebrew. Pull a tap to fill your order, or copy one line and go.</p>
+      <p>Tools by <a href="https://github.com/Yarden-zamir">Yarden Zamir</a>, installable with Homebrew.</p>
     </div>
-    <div class="taps" role="group" aria-label="Pull a tap to add a tool to your order"></div>
-    <div class="keeper"><p class="says" aria-live="polite"></p><div class="cat"></div></div>
+    <div class="taps" role="group" aria-label="Add a tool to your order"></div>
+    <div class="keeper"><div class="cat"></div></div>
   </header>
 
   <div class="below">
@@ -161,7 +157,7 @@
         <div class="chips" role="group" aria-label="Show only"></div>
       </div>
       <div class="list"></div>
-      <p class="none" hidden>Nothing like that on tap. <button type="button" class="btn plain" data-do="reset">Show everything</button></p>
+      <p class="none" hidden>No match. <button type="button" class="btn plain" data-do="reset">Show everything</button></p>
     </main>
 
     <aside class="receipt" id="order" aria-label="Your order">
@@ -169,9 +165,8 @@
         <h2>Your order</h2>
         <p class="sub printed"></p>
         <div class="tray" aria-hidden="true"></div>
-        <div class="stamp" hidden>ON THE<br>HOUSE</div>
         <hr>
-        <p class="empty muted">Your glass is empty. Pull a tap, or <button type="button" class="btn plain" data-do="all">order everything</button></p>
+        <p class="empty muted">Nothing selected. <button type="button" class="btn plain" data-do="all">Select all</button></p>
         <ul class="lines"></ul>
         <div class="go">
           <button type="button" class="btn primary" data-do="steps">Copy all commands</button>
@@ -179,16 +174,16 @@
           <button type="button" class="btn" data-do="share">Copy link</button>
         </div>
         <hr>
-        <p class="step"><b>1.</b> Add the tap and trust it, once</p>
+        <p class="step"><b>1.</b> Add the tap and trust it</p>
         <div class="cmd" data-cmd="tap"></div>
         <div class="cmd" data-cmd="trust"></div>
-        <div class="install" hidden><p class="step"><b>2.</b> Install your order</p><div class="cmds"></div></div>
-        <div class="after" hidden><p class="step"><b>3.</b> Then set it up</p><pre></pre></div>
-        <p class="fine"><span class="total"></span><br>No refunds on abandoned projects<br><button type="button" class="btn plain" data-do="clear" hidden>Pour it all out</button></p>
+        <div class="install" hidden><p class="step"><b>2.</b> Install</p><div class="cmds"></div></div>
+        <div class="after" hidden><p class="step"><b>3.</b> Setup</p><pre></pre></div>
+        <p class="fine"><span class="total" role="status"></span> <button type="button" class="btn plain" data-do="clear" hidden>Clear</button></p>
       </div>
     </aside>
   </div>
-  <footer><a href="https://github.com/Yarden-zamir">The shop next door</a><a href="https://github.com/Yarden-zamir/homebrew-tap">The tap on GitHub</a><a href="/formulae.json">formulae.json</a><span class="built"></span></footer>
+  <footer><a href="https://github.com/Yarden-zamir">Yarden on GitHub</a><a href="https://github.com/Yarden-zamir/homebrew-tap">Source</a><a href="/formulae.json">formulae.json</a><span class="built"></span></footer>
 </div>
 <div class="dock" hidden><span></span><a class="btn" href="#order">See order</a><button type="button" class="btn primary" data-do="steps">Copy</button></div>
 <script>
@@ -252,7 +247,7 @@
   const edge = (bottom) => Array.from({ length: 61 }, (_, i) => { const k = bottom ? 60 - i : i; return `${(k * 100) / 60}% ${bottom ? `calc(100% - ${k % 2 ? 0 : 8}px)` : k % 2 ? "0" : "8px"}`; });
   document.documentElement.style.setProperty("--torn", `polygon(${[...edge(false), ...edge(true)].join(",")})`);
   $(".printed").textContent = `Printed on ${new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}`;
-  $(".built").textContent = `Menu of ${new Date(DATA.builtAt).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}`;
+  $(".built").textContent = `Updated ${new Date(DATA.builtAt).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}`;
   $('[data-cmd="tap"]').innerHTML = cmd(`brew tap ${TAP}`);
   $('[data-cmd="trust"]').innerHTML = cmd(`brew trust --tap ${TAP}`);
   $(".seg").innerHTML = Object.entries(SORTS).map(([k, label]) => `<button type="button" data-sort="${k}">${label}</button>`).join("");
@@ -305,14 +300,12 @@
     $(".cmds").innerHTML = install(order).map((c) => `<div class="cmd">${cmd(c)}</div>`).join("");
     const setup = order.filter((f) => f.caveats).map((f) => `# ${f.name}\n${f.caveats}`).join("\n\n");
     $(".after").hidden = !setup; $(".after pre").textContent = setup;
-    $(".total").textContent = n ? `${n} ${n === 1 ? "glass" : "glasses"}, $0.00` : "Price of everything: $0.00";
+    $(".total").textContent = n ? `${n} selected` : "";
     $('[data-do="clear"]').hidden = !n;
-    $(".stamp").hidden = !state.copied;
-    $(".dock").hidden = !n; $(".dock span").textContent = `${n} in your order`;
+    $(".dock").hidden = !n; $(".dock span").textContent = `${n} selected`;
 
-    const [mood, says] = state.copied ? ["happy", "Cheers! Paste it in your terminal."] : n === 0 ? ["asleep", "Wake me up. Pull a tap."] : n === formulae.length ? ["dizzy", "All of them?! Purrfect."] : n >= 6 ? ["amazed", `${n} glasses! Big night?`] : ["working", n === 1 ? `One ${order[0].name}, coming up.` : `${n} glasses, coming up.`];
+    const mood = state.copied ? "happy" : n === 0 ? "asleep" : n === formulae.length ? "dizzy" : n >= 6 ? "amazed" : "working";
     if ($(".cat").dataset.mood !== mood) { $(".cat").dataset.mood = mood; $(".cat").innerHTML = cat(mood); }
-    if ($(".says").textContent !== says) $(".says").textContent = says;
     saveUrl();
   }
 
@@ -331,7 +324,7 @@
     all() { for (const f of formulae) state.order.add(f.name); },
     clear() { state.order.clear(); },
     reset() { state.q = $(".find").value = ""; state.tags.clear(); },
-    async steps(b) { if (await copy(b, steps())) { state.copied = true; render(); $(".stamp").classList.remove("slam"); void $(".stamp").offsetWidth; $(".stamp").classList.add("slam"); } },
+    async steps(b) { if (await copy(b, steps())) { state.copied = true; render(); } },
     brewfile: (b) => copy(b, brewfile()),
     share: (b) => copy(b, location.href.split("#")[0]),
   };
