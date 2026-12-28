@@ -4,8 +4,8 @@
 class Navgator < Formula
   desc "Everything you can open, one key away"
   homepage "https://github.com/Yarden-zamir/navgator"
-  url "https://github.com/Yarden-zamir/navgator/archive/refs/tags/v1.2.0.tar.gz"
-  sha256 "7ef06a35d42c108b5439592cbee497a6eef904a16e8d2826a32bc652716f300c"
+  url "https://github.com/Yarden-zamir/navgator/archive/refs/tags/v1.2.1.tar.gz"
+  sha256 "d2baab961dc29a73e2d705ea434050836a17cb9a154296333c874c3ea596ffb5"
   license "MIT"
   head "https://github.com/Yarden-zamir/navgator.git", branch: "main"
 
