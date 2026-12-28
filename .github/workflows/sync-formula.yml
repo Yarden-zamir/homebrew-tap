@@ -67,7 +67,8 @@ permissions:
 
 jobs:
   sync:
-    runs-on: macos-latest
+    # Nothing here needs a Mac, and GitHub often has none free for a while.
+    runs-on: ubuntu-24.04
     env:
       FORMULA: ${{ inputs.formula }}
       TAG: ${{ inputs.tag }}
