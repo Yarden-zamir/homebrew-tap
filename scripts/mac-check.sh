@@ -303,12 +303,31 @@ fi
 report=""
 bad=""
 checked=0
+family() {
+    local one
+    for one in $(pgrep -P "$1"); do echo "$one"; family "$one"; done
+}
+# Runs a command, and ends it with all that it started when it takes too long.
+limited() {
+    local pid end="$((SECONDS + longest_build))"
+    fenced "$@" &
+    pid=$!
+    while kill -0 "$pid" 2>/dev/null; do
+        if [ "$SECONDS" -ge "$end" ]; then
+            echo "It took more than $((longest_build / 60)) minutes."
+            # shellcheck disable=SC2046
+            kill -KILL $(family "$pid") "$pid" 2>/dev/null || true
+        fi
+        sleep 1
+    done
+    wait "$pid"
+}
 # Runs one step, notes how it went, and goes on with the next one.
 step() {
     local what="$1"
     shift
     echo "==> $name: $what"
-    if fenced "$@"; then
+    if limited "$@"; then
         steps="$steps, $what passed"
     else
         steps="$steps, $what FAILED"
@@ -334,9 +353,7 @@ while read -r path <&3; do
                 turn=true
                 take_turn
             fi
-            # A build that hangs ends. Homebrew then stops all that it started.
-            step build perl -e 'alarm shift; exec @ARGV' "$longest_build" \
-                brew install --formula --build-from-source "$full" || true
+            step build brew install --formula --build-from-source "$full" || true
             if $turn; then end_turn; fi
         fi
         if [ "${steps%, build passed}" != "$steps" ]; then
