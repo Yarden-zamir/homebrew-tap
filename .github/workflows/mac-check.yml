@@ -1,0 +1,43 @@
+# The Mac check at GitHub. The Mac of the owner checks our own pull requests (kitshn.recipe.ts), and kitshn starts this
+# with `sha` and `pr` when it cannot. The pull request of a fork is always checked here. See docs/mac-check.md.
+name: mac check
+
+on:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: Commit to check
+        type: string
+        required: true
+      pr:
+        description: Its pull request
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  mac:
+    # `kitshn / mac` is required on main. kitshn makes it for our own pull requests, and this job for those of forks.
+    # A skipped job counts as passed, so for our own it must have another name.
+    name: >-
+      ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository
+      && 'kitshn / mac' || 'mac at GitHub' }}
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: macos-26
+    timeout-minutes: 90
+    steps:
+      - uses: Homebrew/actions/setup-homebrew@main
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.sha || github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - run: scripts/mac-check.sh "$PR"
+        env:
+          PR: ${{ inputs.pr || github.event.pull_request.number }}
+          GITHUB_TOKEN: ${{ github.token }}

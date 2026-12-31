@@ -43,6 +43,10 @@ brew upgrade --cask yarden-zamir/tap/tinycast-fork
 The fork is self-signed. macOS may ask for permissions again. iCloud sync is unavailable.
 Use Homebrew for updates. Run `brew livecheck --cask yarden-zamir/tap/tinycast-fork` to compare the tap with fork releases.
 
+## Checks
+
+Each pull request that changes a formula or a cask is audited, built from source and tested [on a Mac](docs/mac-check.md) and on Linux before it merges.
+
 ## Documentation
 
 `brew help`, `man brew` or check [Homebrew's documentation](https://docs.brew.sh).
