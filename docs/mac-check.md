@@ -35,7 +35,7 @@ that it has no test.
   source. Each run starts with an empty Homebrew and keeps only the downloads.
 - **Two fences** (`sandbox-exec`). One is around Homebrew, and one, by Homebrew,
   is around each build and test. Nothing in them reads the home of the owner or
-  `/opt/homebrew`, writes to `/Applications`, uses the keychain or opens an app.
+  `/opt/homebrew`, writes to `/Applications`, reads the keychain of the owner or opens an app.
   Before each check, the script tries to get out of both and stops if it can.
 - **No app starts.** A cask goes into a folder on the image, and the script checks
   its signature. It never uninstalls a cask, because that would ask the running
