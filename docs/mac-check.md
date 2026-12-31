@@ -23,8 +23,7 @@ the change already. A pull request that changes a formula fails when the script
 did not check every one of them. One that changes none passes at once. When only
 the check itself changes, it tries `gh-source`.
 
-A formula without a `test do` block passes when it builds, and the result says
-that it has no test.
+A formula needs a `test do` block. Without one, the strict audit fails.
 
 ## What keeps bigMac safe
 
