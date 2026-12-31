@@ -4,8 +4,8 @@
 class Navgator < Formula
   desc "Everything you can open, one key away"
   homepage "https://github.com/Yarden-zamir/navgator"
-  url "https://github.com/Yarden-zamir/navgator/archive/refs/tags/v2.8.0.tar.gz"
-  sha256 "b288b08b47e0a5d82ebd85c3772a1c7dfea24372472c54a9689a002693aa6b12"
+  url "https://github.com/Yarden-zamir/navgator/archive/refs/tags/v2.8.1.tar.gz"
+  sha256 "1acd095ca5387a9ce021cab432b3e10d5bfcac48113bd597d94e24d46114af1f"
   license "MIT"
   head "https://github.com/Yarden-zamir/navgator.git", branch: "main"
 
@@ -14,7 +14,7 @@ class Navgator < Formula
   depends_on :macos
 
   def install
-    system "cargo", "install", *std_cargo_args(path: "cli")
+    system "cargo", "install", *std_cargo_args(path: "launcher/cli")
     pkgshare.install "scripts/navgator.zsh"
   end
 
