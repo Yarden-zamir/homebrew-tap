@@ -82,6 +82,9 @@ The reusable workflow:
 6. Runs formula drift validation and `brew style`.
 7. Pushes a tap branch and opens a pull request with `/auto-merge`.
 
+The pull request merges itself once the required checks passed. One of them is
+the [Mac check](mac-check.md), which builds and tests the formula on a Mac.
+
 ### Release Sync Through kitshn
 
 A publisher can skip the release job and its `TOKEN` secret. kitshn starts
