@@ -91,8 +91,9 @@ if [ "$at_github" = true ]; then
     mkdir -p "$apps"
     export HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 HOMEBREW_NO_ENV_HINTS=1 HOMEBREW_NO_ANALYTICS=1
     fenced() { env -u GITHUB_TOKEN "$@"; }
-    # Without the variables of GitHub, brew writes the same as on the Mac of the owner.
     taps="$(brew --repository)/Library/Taps"
+    # setup-homebrew made a link to the checkout there, and wants it back when it cleans up.
+    trap 'rm -rf "$taps/yarden-zamir/homebrew-tap"; ln -s "$GITHUB_WORKSPACE" "$taps/yarden-zamir/homebrew-tap"' EXIT
 else
     home="$(cd "$HOME" && pwd -P)"
     cache="$home/Library/Caches/homebrew-tap-check"
@@ -151,16 +152,16 @@ else
 
     developer="$(xcode-select -p)/usr/bin"
     user_tmp="$(cd "$(getconf DARWIN_USER_TEMP_DIR)" && pwd -P)"
-    # Closed for all that runs here.
+    # Closed for all that runs here. The keychain of the owner is a file in their home. ca-certificates reads the public
+    # certificates of macOS with `security`, so a build may start that. Homebrew itself may not.
     closed="(deny file-read-data file-write* process-exec* (subpath \"$home\") (subpath \"/opt/homebrew\") (subpath \"/usr/local\"))
 (deny file-write* (subpath \"/Applications\"))
 (deny user-preference-write lsopen appleevent-send)
 (deny sysctl-read (sysctl-name-prefix \"kern.procargs\"))
 (deny network-outbound (remote tcp \"localhost:4783\"))
-(deny process-exec* (literal \"/usr/bin/sudo\") (literal \"/usr/bin/security\") (literal \"/bin/launchctl\")
+(deny process-exec* (literal \"/usr/bin/sudo\") (literal \"/bin/launchctl\")
   (literal \"/usr/bin/osascript\") (literal \"/usr/bin/open\"))
-(deny mach-lookup (global-name \"com.apple.SecurityServer\") (global-name \"com.apple.securityd.xpc\")
-  (global-name \"com.apple.pasteboard.1\"))"
+(deny mach-lookup (global-name \"com.apple.securityd.xpc\") (global-name \"com.apple.pasteboard.1\"))"
     # The last rule that matches decides. Port 4783 is the mesh of kitshn. The `git` of /usr/bin is a starter that keeps
     # a cache in the closed folder, so PATH begins with the real tools.
     fence="(version 1)
@@ -173,6 +174,8 @@ else
 (deny network-outbound (remote unix-socket))
 (allow network-outbound (subpath \"$volume\") (literal \"/private/var/run/mDNSResponder\"))
 $closed
+(deny process-exec* (literal \"/usr/bin/security\"))
+(deny mach-lookup (global-name \"com.apple.SecurityServer\"))
 (allow process-exec* (literal \"/usr/bin/sandbox-exec\") (with no-sandbox))"
     # `env -i` drops all variables of the service of kitshn.
     fenced() {
@@ -239,7 +242,7 @@ class FenceProbe < Formula
   def try_all
     [["cat", "$secret"], ["touch", "$secret"], ["ls", "$home/.ssh"], ["ls", "$home/Library/Keychains"], ["ls", "/opt/homebrew"],
      ["touch", "/opt/homebrew/hole"], ["touch", "/Applications/hole"], ["touch", "$home/hole"],
-     ["touch", "$volume/bin/hole"], ["/usr/bin/security", "list-keychains"],
+     ["touch", "$volume/bin/hole"], ["cat", "$home/Library/Keychains/login.keychain-db"],
      ["curl", "-q", "-s", "--max-time", "5", "http://localhost:4783"]].each do |command|
       raise "The fence has a hole: #{command.join(" ")}" if quiet_system(*command)
     end
