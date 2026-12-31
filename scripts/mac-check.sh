@@ -91,6 +91,9 @@ if [ "$at_github" = true ]; then
     mkdir -p "$apps"
     export HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 HOMEBREW_NO_ENV_HINTS=1 HOMEBREW_NO_ANALYTICS=1
     fenced() { env -u GITHUB_TOKEN "$@"; }
+    longest_build=5400
+    take_turn() { :; }
+    end_turn() { :; }
     taps="$(brew --repository)/Library/Taps"
     # setup-homebrew made a link to the checkout there, and wants it back when it cleans up.
     trap 'rm -rf "$taps/yarden-zamir/homebrew-tap"; ln -s "$GITHUB_WORKSPACE" "$taps/yarden-zamir/homebrew-tap"' EXIT
@@ -103,34 +106,66 @@ else
     mkdir -p "$cache" "$home/Library/Caches/navgator-build"
 
     [ "$(uname -m)" = arm64 ] || not_here "It has no Apple chip."
-    battery="$(pmset -g batt)"
-    case "$battery" in
-    *"'Battery Power'"*)
+    # This can also change while it waits.
+    on_power() {
+        local battery left
+        battery="$(pmset -g batt)"
+        case "$battery" in *"'Battery Power'"*) ;; *) return 0 ;; esac
         if grep -q '"AppleClamshellState" = Yes' <<<"$(ioreg -r -k AppleClamshellState -d 4)"; then
             not_here "Its lid is closed, and it runs on its battery."
         fi
         left="$(sed -n 's/.*[^0-9]\([0-9][0-9]*\)%.*/\1/p' <<<"$battery" | head -1)"
         [ "${left:-0}" -ge 30 ] || not_here "Its battery is at ${left:-0}%."
-        ;;
-    esac
+    }
+    on_power
     xcode-select -p >/dev/null 2>&1 || not_here "The tools of Xcode are missing."
 
-    # Its owner goes first.
-    processors="$(sysctl -n hw.logicalcpu)"
-    # By hand, MAC_CHECK_NOW=1 does not wait.
-    for ((try = 0; ; try++)); do
-        load="$(LC_ALL=C sysctl -n vm.loadavg | awk '{ print int($2) }')"
-        [ "$load" -ge "$((processors * 2))" ] && [ -z "${MAC_CHECK_NOW:-}" ] || break
-        [ "$try" -gt 0 ] || echo "Waiting: the load is $load, with $processors processors."
-        [ "$try" -lt 40 ] || not_here "It is too busy (load $load, $processors processors)."
-        sleep 15
-    done
+    # Another build ends, so it waits for that, up to 2 hours in the whole run. These are the rules of
+    # scripts/mac-build.sh of navgator, and kitshn has a line of its own before this one (kitshn.recipe.ts).
+    longest_wait="${MAC_CHECK_LONGEST_WAIT:-7200}"
+    waited=0
+    pause() {
+        on_power
+        [ "$waited" -lt "$longest_wait" ] || not_here "$1, and it waited $((longest_wait / 60)) minutes."
+        [ "$1" = "${said:-}" ] || echo "It waits. $1."
+        said="$1"
+        sleep 30
+        waited=$((waited + 30))
+    }
+    # One check at a time has the disk image. The kernel drops a lock with its process.
+    exec 7>"$cache/lock"
+    until lockf -s -t 0 7; do pause "It checks another pull request of this tap"; done
 
-    # One build at a time on this Mac, also with those of navgator, which take the same lock. The kernel drops it with
-    # this process.
-    exec 9>"$home/Library/Caches/navgator-build/lock"
-    lockf -s -t 0 9 || echo "Waiting for another build on this Mac."
-    lockf -s -t 1800 9 || not_here "It builds something else."
+    # Only one thing compiles on this Mac at a time, also of navgator, which takes the same lock. A check of its main or a
+    # release holds `first` while it waits, and goes ahead. Busy processors can stay busy all day, so they get 5 minutes,
+    # and then it compiles with fewer jobs. This has nice 10 or more and gives way by itself, so that does not count.
+    builds="$home/Library/Caches/navgator-build"
+    processors="$(sysctl -n hw.logicalcpu)"
+    busy=0
+    jobs=6
+    longest_build=2700
+    used_by_owner() { LC_ALL=C ps -Ao ni=,pcpu= | LC_ALL=C awk '$1 < 10 { sum += $2 } END { print int(sum / 100) }'; }
+    take_turn() {
+        local used much
+        exec 9>"$builds/lock"
+        while :; do
+            used="$(used_by_owner)"
+            much="$((used * 4 >= processors * 3))"
+            if [ "$much" = 1 ] && [ "$busy" -lt 300 ]; then
+                busy=$((busy + 30))
+                pause "Its processors are busy"
+            elif ! (lockf -s -t 0 8) 8>"$builds/first"; then
+                pause "A check of navgator or a release goes first"
+            elif ! lockf -s -t 0 9; then
+                pause "It builds something else"
+            else
+                break
+            fi
+        done
+        if [ "$much" = 1 ]; then jobs=3 longest_build=5400; else jobs=6 longest_build=2700; fi
+        echo "It compiles with $jobs jobs ($used of $processors processors are busy)."
+    }
+    end_turn() { exec 9>&-; }
 
     # The last run can have ended without a goodbye. Only a volume with our mark is ours.
     image="$cache/brew.sparseimage"
@@ -140,7 +175,7 @@ else
     # It starts anew after 30 days, so old downloads go.
     if [ -n "$(find "$image" -maxdepth 0 -Btime +30 2>/dev/null)" ]; then rm -f "$image"; fi
     new() { hdiutil create -quiet -size 80g -type SPARSE -fs APFS -volname brew "$image"; }
-    attach() { hdiutil attach -quiet -nobrowse -owners on "$image" 9>&-; }
+    attach() { hdiutil attach -quiet -nobrowse -owners on "$image" 7>&-; }
     [ -e "$image" ] || new
     attach || { rm -f "$image"; new; attach; } || not_here "It could not open the disk image."
     trap let_go EXIT
@@ -183,9 +218,9 @@ $closed
             env -i HOME="$volume/work/home" USER="$(id -un)" TMPDIR="$volume/work/tmp" LANG=en_US.UTF-8 \
             PATH="$volume/bin:$developer:/usr/bin:/bin:/usr/sbin:/sbin" GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null \
             HOMEBREW_CACHE="$volume/cache" HOMEBREW_TEMP="$volume/work/tmp" HOMEBREW_LOGS="$volume/work/logs" \
-            HOMEBREW_MAKE_JOBS=6 HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 HOMEBREW_NO_ANALYTICS=1 \
+            HOMEBREW_MAKE_JOBS="$jobs" HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 HOMEBREW_NO_ANALYTICS=1 \
             HOMEBREW_NO_ENV_HINTS=1 HOMEBREW_NO_COLOR=1 HOMEBREW_NO_EMOJI=1 CI=1 \
-            "$@" 9>&- </dev/null)
+            "$@" 7>&- 9>&- </dev/null)
     }
 
     # The newest release of Homebrew, as people have it.
@@ -268,12 +303,31 @@ fi
 report=""
 bad=""
 checked=0
+family() {
+    local one
+    for one in $(pgrep -P "$1"); do echo "$one"; family "$one"; done
+}
+# Runs a command, and ends it with all that it started when it takes too long.
+limited() {
+    local pid end="$((SECONDS + longest_build))"
+    fenced "$@" &
+    pid=$!
+    while kill -0 "$pid" 2>/dev/null; do
+        if [ "$SECONDS" -ge "$end" ]; then
+            echo "It took more than $((longest_build / 60)) minutes."
+            # shellcheck disable=SC2046
+            kill -KILL $(family "$pid") "$pid" 2>/dev/null || true
+        fi
+        sleep 1
+    done
+    wait "$pid"
+}
 # Runs one step, notes how it went, and goes on with the next one.
 step() {
     local what="$1"
     shift
     echo "==> $name: $what"
-    if fenced "$@"; then
+    if limited "$@"; then
         steps="$steps, $what passed"
     else
         steps="$steps, $what FAILED"
@@ -290,7 +344,19 @@ while read -r path <&3; do
     case "$path" in
     Formula/*)
         step audit brew audit --strict --formula "$full" || true
-        if step build brew install --formula --build-from-source "$full"; then
+        # All that is ready comes first, so that nobody waits for a download. A formula that needs nothing to build, such as
+        # Rust, only copies files.
+        turn=false
+        if step packages brew install --formula --only-dependencies --build-from-source "$full" &&
+            step sources brew fetch --formula --build-from-source "$full"; then
+            if grep -q '=> :build' "$path"; then
+                turn=true
+                take_turn
+            fi
+            step build brew install --formula --build-from-source "$full" || true
+            if $turn; then end_turn; fi
+        fi
+        if [ "${steps%, build passed}" != "$steps" ]; then
             if grep -qE '^  test do' "$path"; then
                 step test brew test --verbose "$full" || true
             else

@@ -31,9 +31,11 @@ export default defineApp(
         on: "github.pr_synced",
         runOn: MAC,
         run: 'scripts/mac-check.sh "$KITSHN_PR"',
-        // It can wait 10 minutes for a quiet Mac and 30 for another build.
-        timeout: "2h",
-        concurrency: { mode: "cancel-previous", key: "pr" },
+        // As in navgator: a busy Mac is no reason for GitHub. A run first waits in the line of kitshn, where it holds
+        // nothing. Then the script waits up to 2 hours for other builds, and stops a build that takes too long.
+        startTimeout: "2h",
+        timeout: "4h",
+        concurrency: { mode: "cancel-previous", key: "pr", perMachine: 1 },
         fallback: "mac-check.yml",
       }),
       // Each tag of a publisher with a `kitshn_card` starts sync-formula.yml here, so the publisher holds no token of the
