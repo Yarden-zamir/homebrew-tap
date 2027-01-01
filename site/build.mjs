@@ -101,7 +101,9 @@ const formulae = await Promise.all(packages.map(async ({ name, path, cask }) => 
   return { ...formula, path, cask, updatedAt: lastChanged(path), releasedAt: release.updated, release: release.title };
 }));
 
-const builtAt = new Date().toISOString();
+// The time of the commit and not of the build. kitshn starts a deploy again after an approval, and takes it only when the
+// second build gives the same files.
+const builtAt = new Date(execFileSync("git", ["log", "-1", "--format=%cI"], { encoding: "utf8" }).trim()).toISOString();
 mkdirSync(OUT, { recursive: true });
 writeFileSync(`${OUT}/formulae.json`, JSON.stringify({ tap: TAP, builtAt, formulae }, null, 2));
 const template = readFileSync("site/page.html", "utf8");
