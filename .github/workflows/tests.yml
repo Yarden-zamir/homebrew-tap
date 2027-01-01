@@ -1,20 +1,30 @@
 name: brew test
 on:
   push:
+    branches: [main]
   pull_request:
 jobs:
   formula-drift:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          # The merge commit of the pull request and its parents.
+          fetch-depth: 2
 
       - name: Install uv
         uses: astral-sh/setup-uv@v6
 
+      - name: Test the drift check
+        run: uv run --no-project scripts/test_sync_formula.py
+
+      # A pull request answers only for what it changes. Else two releases at once block each other, because each sync
+      # finds the formula of the other one behind its template. `main` answers for all.
       - name: Check formula drift
         env:
           FORMULA_SYNC_TOKEN: ${{ github.token }}
-        run: uv run --no-project scripts/sync_formula.py --manifest formula-sync.json check-drift --tap-dir . --clone-publishers
+          SINCE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || '' }}
+        run: uv run --no-project scripts/sync_formula.py --manifest formula-sync.json check-drift --tap-dir . --clone-publishers --changed-since "$SINCE"
 
   test-bot:
     needs: formula-drift
