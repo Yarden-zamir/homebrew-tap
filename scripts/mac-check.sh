@@ -105,6 +105,7 @@ else
     taps="$volume/Library/Taps"
     mkdir -p "$cache" "$home/Library/Caches/navgator-build"
 
+    not_here "A test of the way to GitHub."
     [ "$(uname -m)" = arm64 ] || not_here "It has no Apple chip."
     # This can also change while it waits.
     on_power() {
