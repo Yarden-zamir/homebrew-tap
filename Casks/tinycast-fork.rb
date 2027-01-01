@@ -1,3 +1,4 @@
+# A fork of Tinycast.
 cask "tinycast-fork" do
   version "0.19.1,1090.0,b96e86b"
   sha256 "e167eea3869b906270d3fa8cba382b25a852505e4e81b36d7d4d1aef97a3ab19"
