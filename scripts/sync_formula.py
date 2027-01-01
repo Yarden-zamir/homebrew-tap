@@ -41,7 +41,9 @@ def main() -> int:
 
     drift = subparsers.add_parser("check-drift", help="Fail if tap formulae differ from publisher templates")
     drift.add_argument("--tap-dir", default=".")
-    drift.add_argument("--formula", action="append", default=[])
+    only = drift.add_mutually_exclusive_group()
+    only.add_argument("--formula", action="append", default=[])
+    only.add_argument("--changed-since", default="", help="Only formulae that differ from this commit, in the tap or in the manifest")
     drift.add_argument("--publisher-dir", action="append", default=[], help="Local publisher checkout as formula=path")
     drift.add_argument("--clone-publishers", action="store_true")
     drift.add_argument("--publishers-root", default="")
@@ -192,6 +194,8 @@ def formula_file(tap_dir: Path, formula: str) -> Path:
 def check_drift_command(args: argparse.Namespace, manifest: dict[str, dict[str, str]]) -> None:
     tap_dir = Path(args.tap_dir)
     formulae = args.formula or sorted(manifest)
+    if args.changed_since:
+        formulae = changed_formulae(tap_dir, args.changed_since, manifest)
     failures: list[str] = []
     publisher_dirs = parse_publisher_dirs(args.publisher_dir)
 
@@ -225,6 +229,17 @@ def check_drift_command(args: argparse.Namespace, manifest: dict[str, dict[str, 
         raise SystemExit("formula drift detected; update the publisher template or sync the formula from it")
 
     print(f"Formula drift check passed for {len(formulae)} formulae")
+
+
+def changed_formulae(tap_dir: Path, commit: str, manifest: dict[str, dict[str, str]]) -> list[str]:
+    def git(*command: str) -> str:
+        return subprocess.run(["git", "-C", str(tap_dir), *command], check=True, stdout=subprocess.PIPE, text=True).stdout
+
+    files = git("diff", "--no-renames", "--name-only", commit, "--", "Formula").split()
+    names = {Path(file).stem for file in files}
+    before = json.loads(git("show", f"{commit}:./formula-sync.json"))["formulae"]
+    now = json.loads((tap_dir / "formula-sync.json").read_text())["formulae"]
+    return [name for name in sorted(manifest) if name in names or before.get(name) != now.get(name)]
 
 
 def parse_publisher_dirs(values: list[str]) -> dict[str, Path]:

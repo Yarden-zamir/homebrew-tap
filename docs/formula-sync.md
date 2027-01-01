@@ -118,7 +118,10 @@ publisher whose tags are all releases. The kitshn GitHub App needs Actions
 
 ## Drift Enforcement
 
-Tap CI runs `scripts/sync_formula.py check-drift` before Homebrew test-bot.
+Tap CI runs `scripts/sync_formula.py check-drift` before Homebrew test-bot. On a
+pull request it looks only at the formulae that this pull request changes, in
+`Formula/` or in `formula-sync.json`. So releases of two publishers at once do
+not block each other. On `main` it looks at all of them.
 If a tap formula differs from the publisher template, CI fails and no later tap
 validation should be trusted until the drift is fixed.
 
