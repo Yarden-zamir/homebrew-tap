@@ -35,7 +35,16 @@ jobs:
         with:
           node-version: 24
 
+      # kitshn starts a run again after an approval, and takes only the same files as before. The page shows the newest
+      # release of each project, which can change meanwhile. So each run builds once.
+      - uses: actions/cache@v5
+        id: built
+        with:
+          path: site/dist
+          key: site-${{ github.run_id }}
+
       - name: Build
+        if: steps.built.outputs.cache-hit != 'true'
         run: node site/build.mjs
 
       - uses: actions/upload-artifact@v7
